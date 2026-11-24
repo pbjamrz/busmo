@@ -8,9 +8,8 @@ const montserratHeading = Montserrat({subsets:['latin'],variable:'--font-heading
 const notoSans = Noto_Sans({subsets:['latin'],variable:'--font-sans'});
 
 export const metadata: Metadata = {
-  title: "BusMo Demo",
-  description:
-    "Basic demo of BusMo.",
+  title: "BusMo",
+  description: "Browse the Rizal Bus Route, stops, and bus capacity.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

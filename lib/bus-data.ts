@@ -5,7 +5,6 @@ type BusFixture = {
   direction: "outbound" | "inbound";
   coordinates: Coordinates;
   plateNumber: string;
-  operator: string;
   farePhp: number;
   nextStopId: StopId;
   passengerCount: number;
@@ -21,7 +20,6 @@ export const demoBuses = {
     direction: "outbound",
     coordinates: [14.516, 121.2445],
     plateNumber: "DEMO-001",
-    operator: "BusMo Demo Transit",
     farePhp: 30,
     nextStopId: "savemore-market",
     passengerCount: 24,
@@ -37,7 +35,6 @@ export const demoBuses = {
     direction: "inbound",
     coordinates: [14.524, 121.256],
     plateNumber: "DEMO-002",
-    operator: "BusMo Demo Transit",
     farePhp: 35,
     nextStopId: "petron-station",
     passengerCount: 36,
@@ -52,7 +49,6 @@ export const demoBuses = {
     direction: "outbound",
     coordinates: [14.52, 121.25],
     plateNumber: "DEMO-003",
-    operator: "BusMo Demo Transit",
     farePhp: 28,
     nextStopId: "petron-station",
     passengerCount: 12,
@@ -67,7 +63,14 @@ export const demoBuses = {
 
 export type BusId = keyof typeof demoBuses;
 
-export const demoScenarios = {
-  default: ["B01", "B02"],
-  "three-bus": ["B01", "B02", "B03"],
-} satisfies Record<string, BusId[]>;
+export const demoBusIds = Object.keys(demoBuses) as BusId[];
+
+export function getBusEta(busId: BusId, stopId: StopId) {
+  const bus: BusFixture = demoBuses[busId];
+  return bus.etaMinutesByStop[stopId];
+}
+
+export function getCapacityStatus({ passengerCount, capacity }: Pick<BusFixture, "passengerCount" | "capacity">) {
+  if (passengerCount >= capacity) return "Full";
+  return passengerCount / capacity >= 0.8 ? "Busy" : "Available";
+}
