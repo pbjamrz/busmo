@@ -2,9 +2,12 @@ import { useState } from "react";
 import { divIcon } from "leaflet";
 
 import { MapContainer, Marker, Polyline, Popup, TileLayer } from "react-leaflet";
-import { stops } from "@/lib/stop-data";
+import { demoRoute, routeStops } from "@/lib/route-data";
 
-const routePositions = stops.map((stop) => stop.coordinates)
+const routeBounds = [
+    ...demoRoute.geometry,
+    ...routeStops.map((stop) => stop.coordinates),
+];
 
 function StopIcon(stopNumber: number, isSelected: boolean) {
     return divIcon({
@@ -28,7 +31,7 @@ export default function Map({ selectedStopId, onSelectStop }: MapProps) {
 
     return (
       <MapContainer
-          bounds={routePositions}
+          bounds={routeBounds}
           boundsOptions={{
               padding: [32, 32]
           }}
@@ -51,14 +54,14 @@ export default function Map({ selectedStopId, onSelectStop }: MapProps) {
           )}
 
           <Polyline
-            positions = {routePositions}
+            positions={demoRoute.geometry}
             pathOptions={{
-                color: "rgb(37 99 235 / 0.84)",
+                color: demoRoute.color,
                 weight: 5,
             }}
           />
 
-          {stops.map((stop, index) => (
+          {routeStops.map((stop, index) => (
               <Marker
                 key={stop.id}
                 position={stop.coordinates}

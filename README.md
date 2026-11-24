@@ -11,6 +11,17 @@ This has not been deployed. To test it out,
 4. run `npm run dev`
 5. open the given local dev server, usually [localhost:3000](http://localhost:3000)
 
+## Demo test data
+
+The route, stop locations, and bus information use illustrative data. The [bus fixtures](lib/bus-data.ts) define the default scenario with B01 and B02, and the `three-bus` scenario adds B03. The expected results below are for the fixture data.
+
+| Stop | Default scenario | Three-bus scenario |
+| --- | --- | --- |
+| Sagbat | No eligible buses | No eligible buses |
+| Savemore Market | B01 (2 min) | B01 (2 min) |
+| Imatong Court | B02 (15 min) | B02 (15 min) |
+| Petron Station | B01 (3 min), B02 (8 min) | B01 (3 min), B03 (5 min), B02 (8 min) |
+
 ## Stack and codebase
 
 The project uses this tech stack:

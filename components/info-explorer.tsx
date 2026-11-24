@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 import MapView from "@/components/map-view";
-import { stops } from "@/lib/stop-data";
+import { demoRoute, routeStops } from "@/lib/route-data";
 
 type MapSectionProps = {
   selectedStopId: string | null;
@@ -29,7 +29,7 @@ type InfoPanelProps = {
 };
 
 function InfoPanel({ selectedStopId, onSelectStop }: InfoPanelProps) {
-  const selectedStop = stops.find((stop) => stop.id === selectedStopId);
+  const selectedStop = routeStops.find((stop) => stop.id === selectedStopId);
 
   return (
     <aside
@@ -58,7 +58,7 @@ function InfoPanel({ selectedStopId, onSelectStop }: InfoPanelProps) {
           <div className="rounded-lg border border-dashed bg-background px-4 py-6 text-center">
             <MapPin aria-hidden="true" className="mx-auto mb-3 size-6 text-primary" />
             <p className="text-sm leading-6 text-muted-foreground">
-              Select a stop or bus to view details.
+              Select a stop to view details.
             </p>
           </div>
           )}
@@ -72,15 +72,18 @@ function InfoPanel({ selectedStopId, onSelectStop }: InfoPanelProps) {
             <Route aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
             <div className="min-w-0">
               <h2 id="route-heading" className="text-lg font-semibold tracking-tight">
-                Rizal Bus Route
+                {demoRoute.name}
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">6 stops • Click to learn more</p>
+              <p className="mt-1 text-sm text-muted-foreground">{routeStops.length} stops</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Demo data. Route and stop locations are illustrative.
+              </p>
             </div>
           </div>
         </CardHeader>
         <CardContent>
           <ol aria-label="Route stops" className="space-y-2">
-            {stops.map((stop, index) =>
+            {routeStops.map((stop, index) =>
               <li key={stop.id}>
                 <Button
                   aria-pressed={selectedStopId === stop.id}
