@@ -169,6 +169,8 @@
   display: grid;
   min-width: 42px;
   min-height: 27px;
+  padding: 0 6px;
+  white-space: nowrap;
   place-items: center;
   border: 2px solid white;
   border-radius: 7px;
