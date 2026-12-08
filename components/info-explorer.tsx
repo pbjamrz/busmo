@@ -178,7 +178,7 @@ export default function InfoExplorer() {
                 </CardContent>
               </>
             ) : (
-              <CardContent className="flex min-h-full items-center gap-3">
+              <CardContent className="mx-3 flex min-h-full items-center gap-3 rounded-2xl border border-dashed border-muted-foreground/40 px-3 py-1">
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-primary">
                   <MapPinned aria-hidden="true" className="size-5" />
                 </span>
