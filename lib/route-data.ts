@@ -41,6 +41,13 @@ const stopsById = {
 
 export type StopId = keyof typeof stopsById;
 
+export type RouteStop = {
+  id: string;
+  name: string;
+  coordinates: Coordinates;
+  demoStopId?: StopId;
+};
+
 type Route = {
   id: string;
   name: string;
@@ -74,5 +81,6 @@ export const demoRoute = {
 
 export const routeStops = demoRoute.stopIds.map((id) => ({
   id,
+  demoStopId: id,
   ...stopsById[id],
 }));

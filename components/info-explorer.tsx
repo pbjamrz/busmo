@@ -12,15 +12,36 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { demoBuses, demoBusIds, getBusEta, type BusId } from "@/lib/bus-data";
 import type { CapacityStatus } from "@/lib/capacity-reports";
-import { demoRoute, routeStops, type StopId } from "@/lib/route-data";
+import { demoRoute, routeStops, type RouteStop } from "@/lib/route-data";
+import { getBusStops } from "@/lib/stop-data";
 
 const scrollPane = "min-h-0 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
 type CapacityByBus = Partial<Record<BusId, CapacityStatus>>;
 
 export default function InfoExplorer() {
+  const [databaseStops, setDatabaseStops] = useState<RouteStop[] | null>(null);
   const [stopSelection, setStopSelection] = useState<StopSelection | null>(null);
   const [selectedBusId, setSelectedBusId] = useState<BusId | null>(null);
   const [capacityByBus, setCapacityByBus] = useState<CapacityByBus>({});
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadStops() {
+      try {
+        const stops = await getBusStops(controller.signal);
+        if (controller.signal.aborted || stops.length === 0) return;
+
+        setDatabaseStops(stops);
+        setStopSelection((current) => current && stops.some(({ id }) => id === current.id) ? current : null);
+      } catch {
+        // Keep the demo route available while the database is unavailable.
+      }
+    }
+
+    void loadStops();
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -47,15 +68,17 @@ export default function InfoExplorer() {
     setCapacityByBus((current) => ({ ...current, [busId]: status }));
   }, []);
 
-  const selectedStop = routeStops.find((stop) => stop.id === stopSelection?.id);
-  const arrivals = selectedStop
+  const stops = databaseStops ?? routeStops;
+  const selectedStop = stops.find((stop) => stop.id === stopSelection?.id);
+  const demoStopId = selectedStop?.demoStopId;
+  const arrivals = demoStopId
     ? demoBusIds.flatMap((busId) => {
-        const eta = getBusEta(busId, selectedStop.id);
+        const eta = getBusEta(busId, demoStopId);
         return eta === undefined ? [] : [{ busId, eta }];
       }).sort((left, right) => left.eta - right.eta)
     : [];
 
-  function toggleStop(id: StopId, source: StopSelection["source"]) {
+  function toggleStop(id: RouteStop["id"], source: StopSelection["source"]) {
     if (stopSelection?.id === id) {
       setStopSelection(null);
       return;
@@ -75,6 +98,7 @@ export default function InfoExplorer() {
         className="relative isolate flex min-h-0 min-w-0 items-center justify-center border-b bg-slate-100 sm:max-md:landscape:col-start-2 sm:max-md:landscape:row-start-1 sm:max-md:landscape:border-b-0 md:col-start-2 md:row-start-1 md:border-b-0"
       >
         <MapView
+          stops={stops}
           stopSelection={stopSelection}
           selectedBusId={selectedBusId}
           onSelectStop={(id) => toggleStop(id, "map")}
@@ -101,7 +125,7 @@ export default function InfoExplorer() {
 
             <TabsContent value="stops" className={`${scrollPane} px-3 py-2`}>
               <ol aria-label="Route stops" className="space-y-2">
-                {routeStops.map((stop, index) => (
+                {stops.map((stop, index) => (
                   <li key={stop.id}>
                     <Button
                       type="button"
@@ -132,7 +156,7 @@ export default function InfoExplorer() {
                         <span className="font-semibold">Bus {busId}</span>
                         <BusCapacityStatus status={capacityByBus[busId] ?? demoBuses[busId].initialCapacityStatus} />
                       </span>
-                      <span className="text-xs"><BusNextStop busId={busId} /></span>
+                      <span className="text-xs"><BusNextStop busId={busId} stops={stops} /></span>
                     </Button>
                   </li>
                 ))}
@@ -151,6 +175,7 @@ export default function InfoExplorer() {
             {selectedBusId ? (
               <BusDetails
                 busId={selectedBusId}
+                stops={stops}
                 capacityStatus={capacityByBus[selectedBusId] ?? demoBuses[selectedBusId].initialCapacityStatus}
                 onCapacityStatusChange={updateCapacityStatus}
               />
@@ -160,6 +185,9 @@ export default function InfoExplorer() {
                   <h2 className="text-lg font-semibold">{selectedStop.name}</h2>
                 </CardHeader>
                 <CardContent>
+                  <p className="mb-2 text-xs text-muted-foreground">
+                    Lat: {selectedStop.coordinates[0].toFixed(5)}, Lng: {selectedStop.coordinates[1].toFixed(5)}
+                  </p>
                   {arrivals.length ? (
                     <>
                       <h3 className="mb-1 font-medium">Arrivals</h3>

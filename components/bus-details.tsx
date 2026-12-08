@@ -5,13 +5,16 @@ import CapacityReports from "@/components/capacity-reports";
 import { CardContent, CardHeader } from "@/components/ui/card";
 import { demoBuses, type BusId } from "@/lib/bus-data";
 import type { CapacityStatus } from "@/lib/capacity-reports";
+import type { RouteStop } from "@/lib/route-data";
 
 export default function BusDetails({
   busId,
+  stops,
   capacityStatus,
   onCapacityStatusChange,
 }: {
   busId: BusId;
+  stops: RouteStop[];
   capacityStatus: CapacityStatus;
   onCapacityStatusChange: (busId: BusId, status: CapacityStatus) => void;
 }) {
@@ -35,7 +38,7 @@ export default function BusDetails({
             <MapPin aria-hidden="true" className="size-4 shrink-0" />
             Next stop
           </dt>
-          <dd><BusNextStop busId={busId} /></dd>
+          <dd><BusNextStop busId={busId} stops={stops} /></dd>
         </dl>
       </CardContent>
     </>

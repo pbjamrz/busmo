@@ -1,26 +1,23 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { divIcon, DomEvent, type FitBoundsOptions, type LeafletKeyboardEvent, type Map as LeafletMap, type Marker as LeafletMarker } from "leaflet";
 import { House } from "lucide-react";
 import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from "react-leaflet";
 import { Button } from "@/components/ui/button";
 import { demoBuses, demoBusIds, type BusId } from "@/lib/bus-data";
-import { demoRoute, routeStops, type StopId } from "@/lib/route-data";
+import { demoRoute, routeStops, type Coordinates, type RouteStop } from "@/lib/route-data";
 
-const routeBounds = [
-  ...demoRoute.geometry,
-  ...routeStops.map((stop) => stop.coordinates),
-];
 const boundsOptions: FitBoundsOptions = { padding: [32, 32], animate: false };
 
 export type StopSelection = {
-  id: StopId;
+  id: RouteStop["id"];
   source: "list" | "map";
 };
 
 export type MapProps = {
+  stops: RouteStop[];
   stopSelection: StopSelection | null;
   selectedBusId: BusId | null;
-  onSelectStop: (stopId: StopId) => void;
+  onSelectStop: (stopId: RouteStop["id"]) => void;
   onSelectBus: (busId: BusId) => void;
 };
 
@@ -44,10 +41,10 @@ function StopMarker({
   selection,
   onSelect,
 }: {
-  stop: (typeof routeStops)[number];
+  stop: RouteStop;
   number: number;
   selection: StopSelection | null;
-  onSelect: (stopId: StopId) => void;
+  onSelect: (stopId: RouteStop["id"]) => void;
 }) {
   const map = useMap();
   const marker = useRef<LeafletMarker>(null);
@@ -80,13 +77,17 @@ function StopMarker({
     >
       <Popup className="stop-popup" maxWidth={220} autoPanPadding={[16, 16]}>
         <strong className="block pr-6 font-semibold">{stop.name}</strong>
+        <span className="block pr-6 text-xs text-muted-foreground">
+          Lat: {stop.coordinates[0].toFixed(5)}, Lng: {stop.coordinates[1].toFixed(5)}
+        </span>
       </Popup>
     </Marker>
   );
 }
 
-function MapViewport({ closeStopPopup }: { closeStopPopup: boolean }) {
+function MapViewport({ bounds, closeStopPopup }: { bounds: Coordinates[]; closeStopPopup: boolean }) {
   const map = useMap();
+  const previousBounds = useRef(bounds);
 
   useEffect(() => {
     const observer = new ResizeObserver(() => {
@@ -97,6 +98,12 @@ function MapViewport({ closeStopPopup }: { closeStopPopup: boolean }) {
   }, [map]);
 
   useEffect(() => {
+    if (previousBounds.current === bounds) return;
+    previousBounds.current = bounds;
+    map.fitBounds(bounds, boundsOptions);
+  }, [bounds, map]);
+
+  useEffect(() => {
     if (closeStopPopup) map.closePopup();
   }, [map, closeStopPopup]);
 
@@ -104,6 +111,7 @@ function MapViewport({ closeStopPopup }: { closeStopPopup: boolean }) {
 }
 
 export default function Map({
+  stops,
   stopSelection,
   selectedBusId,
   onSelectStop,
@@ -111,6 +119,9 @@ export default function Map({
 }: MapProps) {
   const map = useRef<LeafletMap>(null);
   const [hasTileError, setHasTileError] = useState(false);
+  const stopPositions = useMemo(() => stops.map(({ coordinates }) => coordinates), [stops]);
+  const routePositions = stops === routeStops ? demoRoute.geometry : stopPositions;
+  const routeBounds = useMemo(() => [...routePositions, ...stopPositions], [routePositions, stopPositions]);
 
   return (
     <>
@@ -138,7 +149,7 @@ export default function Map({
         fadeAnimation={false}
         className="absolute inset-0"
       >
-        <MapViewport closeStopPopup={stopSelection === null || selectedBusId !== null} />
+        <MapViewport bounds={routeBounds} closeStopPopup={stopSelection === null || selectedBusId !== null} />
         <TileLayer
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -151,11 +162,11 @@ export default function Map({
           </p>
         )}
         <Polyline
-          positions={demoRoute.geometry}
+          positions={routePositions}
           pathOptions={{ color: demoRoute.color, weight: 5 }}
         />
 
-        {routeStops.map((stop, index) => (
+        {stops.map((stop, index) => (
           <StopMarker
             key={stop.id}
             stop={stop}

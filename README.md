@@ -11,6 +11,11 @@ This has not been deployed. To test it out,
 4. run `npm run dev`
 5. open the given local dev server, usually [localhost:3000](http://localhost:3000)
 
+To load stops from Supabase, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+in `.env.local` before starting or building the app. The `get_bus_stops_geo` RPC must be
+available to the anon role and return `id`, `name`, `latitude`, and `longitude` in route order.
+BusMo uses demo stops if the database is unconfigured, unavailable, or returns no usable stops.
+
 ## Stack and codebase
 
 The project uses this tech stack:
